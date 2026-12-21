@@ -8,7 +8,7 @@ Unlike traditional window managers, Eolienne is configured in both Lua and CSS, 
 Lua is used to configure the bindings, select animations of the window manager, and more , it looks like this.
 Lua
 
-
+```lua
 -- Eolienne example config
 
 local terminal = "alacritty"
@@ -97,10 +97,11 @@ return {
     "mako",
   },
 }
-
+```
 CSS is used to configure the style of the window manager. The animation speed the outline of the borders, the style of the borders, the roundness of the window borders, the colors of active and inactive windows, their transparency, etc
 CSS
 
+```css
 
 /* example CSS for Eolienne */
 
@@ -213,6 +214,7 @@ overview-hud {
   color: var(--text-hud);
   --saturn-overview-scale: 0.65;
 }
+```
 
 These 2 config files allow the user to share their wm dotfiles easily without changing their main config and binds, unlike most vms
 Animations
@@ -223,64 +225,64 @@ workspace switching animations
 (sources of inspiration of these animations are taken from https://www.3dgifmaker.com/ or capcut)
 ain :
 
-    360 spin
+ - 360 spin
 
-    front flip
+ - front flip
 
-    Photo Cube
+ - Photo Cube
 
-    Shockwave
+ - Shockwave
 
-    Five by five
+ - Five by five
 
-    Scrolling (top)
+ -  Scrolling (top)
 
-    scrolling (side)
+ -  scrolling (side)
 
 window animations, also taken from https://www.3dgifmaker.com/, or from the capcut text editor
 closed or exit
 
-    Explode
+ - Explode
 
-    Fade out
+ - Fade out
 
-    slide
+ - slide
 
-    panel flip out
+ - panel flip out
 
-    grid out
+ - grid out
 
-    glitch out
+ - glitch out
 
 opened windows
 
-    cross open
+ - cross open
 
-    fade in
+ - fade in
 
-    splice in
+ - splice in
 
-    grid in (like in portal 2)
+ - grid in (like in portal 2)
 
-    glitch in
+ - glitch in
 
 window / workspace overview animations
 overview animations
 
-    normal overview (default)
+ - normal overview (default)
 
-    Polaroid focus (like camera pictures)
+ - Polaroid focus (like camera pictures)
 
-    ps4 (playstation 4 menu style)
+ - ps4 (playstation 4 menu style)
 
-    winaero (windows 7 / vista workspace view)
+ - winaero (windows 7 / vista workspace view)
 
-    carousel
+ - carousel
 
-    wheel (windows spin as you overview them until you select one)
+ - wheel (windows spin as you overview them until you select one)
 
 Animations can be randomized for each action like this :
-Lua
+```lua
 
 animations = {
   enabled = true,
@@ -292,12 +294,14 @@ animations = {
     overview     = { "Polaroid focus", "ps4", "winaero", "carousel", "wheel" },
   },
 }
+```
 
 but can also be shuffled, shuffle has 2 modes, randomized and playlist :
 
 randomize : randomizes an animation declared in shuffle in a specific playlist
 playlist : plays the animations in order, in a loop, like this :
 
+```lua
 animations = {
   enabled = true,
   shuffle = true,
@@ -314,6 +318,7 @@ animations = {
     overview     = { "shuffle" },
   },
 }
+```
 
 This will shuffle between animations like a playlist / randomized
 
@@ -323,7 +328,7 @@ You can also play a specific animation for a specific action with a bind, for ex
 
 your windows can be more unique and stand out from each other with window rules, if you want a specific window to do a specific animation on open or close, have a specific opacity or behavior, it's there, window rules can also override specific window manager rules, and it looks like this :
 
-Lua
+```lua
 
 windowrules = {
   -- window rule for alacritty
@@ -354,8 +359,11 @@ windowrules = {
    }
   }
 }
+```
 
 Window rules are also possible in CSS 
+
+```css
 /* Window rules for opacity, borders & animation speed (matched by app_id / CSS class) */
 window[app-id="alacritty"] {
   opacity: 0.88;
@@ -408,6 +416,7 @@ window.pip-overlay {
   border-color: #00f0ff;
   animation-speed: 1.1;
 }
+```
  
 But CSS is only used for window opacity and border colors.
 
@@ -434,7 +443,7 @@ Architecture
 tree
 
 project tree :
-
+```
 Eolienne/
 ├── Cargo.toml
 ├── Cargo.lock
@@ -484,5 +493,29 @@ Eolienne/
         ├── timeline.rs           # Frame-driven progress, cubic-bezier easing curves
         ├── workspace_fx.rs       # 360 Spin, Front Flip, Photo Cube, Shockwave, 5x5, Scroll
         └── window_fx.rs          # Fade, Explode, Spiral & Vanish, snap-glow transitions
+```
         
 This is everything needed for the project.
+
+# Contribution guidelines
+
+Everyone is welcome to contribute to the code except people infected with ai psychosis
+no this does not mean AI is completely forbidden from the project, otherwise I'd be a huge hypocrite because I use AI to assit me with code myself 
+However, if you contribute (even with AI) , you MUST :
+
+- KNOW WHAT THE CODE YOU'RE IMPLEMENTING DOES
+- MAKE SURE IT WORKS
+- NOT IMPLEMENT EVERYTHING WITH AI
+
+If I suspect code being AI-generated, I will then ask you what the code does, or refuse the PR.
+If you implement new animations with AI I don't really care, just make sure you don't break the compositor when implementing it
+
+IF AI OR YOU MAKES A BUG, YOU ARE RESPONSIBLE FOR IT.
+
+# AI usage
+
+The core design, idea, and most backend code is written by me from scratch with no AI-agent implementations.
+However I can't animate, and I'll be honest on the fact I asked TIM SWEENY (AI) to implement the animations I wanted in there.
+No worries though, I know what the code does and how to maintain it.
+And before pushing any change, I'll always make sure everything works fine.
+If you experience issues, feel free to report them anytime.
