@@ -2,7 +2,31 @@
 // it's getting serious here
 // good luck reading
 // (oh smithay I love you so much)
+// (However i fucking hate this file)
+// (not because it's useless)
+// (But because I always get typos)
+// (And my shit never compiles)
+// (He sacrifices... HIS SANITY!!!!)
+// So yeah, fuck you winit
 
+//⠀⠀⠀⠀⠀⠀⠀⢀⡤⠤⣄⠀⠀⠀⠀⠀⠀⠀
+//⠀⠀⠀⠀⠀⠀⠀⣾⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀
+//⠀⠀⠀⠀⠀⠀⠀⡏⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀
+//⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀
+//⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀
+//⠀⠀⠀⢀⡾⠋⠻⡇⠀⠀⢸⣧⣀⡀⠀⠀⠀⠀
+//⠀⠀⢀⣾⠁⠀⠀⡇⠀⠀⢸⠁⠀⢹⣀⠀⠀⠀
+//⢀⡴⠋⡟⠀⠀⢠⡇⠀⠀⢸⠀⠀⠀⡇⠉⢆⠀
+//⡎⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢻⠀⠈⣆
+//⢷⡀⠀⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸
+//⠀⠻⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾
+//⠀⠀⠈⠻⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠞⠁
+//⠀⠀⠀⠀⠈⣷⠀⠀⠀⠀⠀⠀⠀⠀⢰⠋⠀⠀
+//⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠀⠀⠀⡏⠀⠀⠀
+//⠀⠀⠀⠀⠀⠛⠒⠒⠒⠒⠒⠒⠒⠚⠃⠀⠀⠀
+
+// anyways brb I'm hungry I'm gonna fix it laterd
+// back (it's been 20+ hours)
 use smithay::{
     backend::{
     	renderer::{gles::GlesRenderer, Color32F, Frame, Renderer},
@@ -20,23 +44,34 @@ use crate::state::State;
 const CLEAR_COLOR: Color32F = Color32F::new(0.5, 0.5, 0.5, 1.0);
 
 /// Open window and hook it's events into the loop of events
-pub fn init_winit(event_loop: &mut EventLoop<State>) -> Result<(), Box<dyn std::error::Error>> {
- let (mut backend, winit) = winit::init::<GlesRenderer>()?;
- backend.window().set_title("Eolienne");
- info!("Window opened.");
 
- // Winit source driven by the loop, backend moves into the closure, and the state is handed on dispatch.
- event_loop
-  .handle()
-  .insert_source(winit, move |event, _, state| match event {
-      WinitEvent::Redraw => redraw(&mut backend, state),
-      WinitEvent::CloseRequested => {
-          info!("Window closed.");
-          state.loop_signal.stop();
-      }
-      _ => (),
-  })?;
- Ok(())
+pub fn init_winit(
+    event_loop: &mut EventLoop<State>,
+    state: &mut State,
+) -> Result<(), Box<dyn std::error::Error>> {
+let (mut backend, winit_evt_loop) = winit::init::<GlesRenderer>()?;
+    backend.window().set_title("Eolienne");
+    info!("Window entrance.");
+    state.set_output_mode(backend.window_size());
+    backend.window().request_redraw();
+
+    event_loop.handle().insert_source(winit_evt_loop, move |event, _, data| {
+        let state: &mut State = data;
+        match event {
+            WinitEvent::Redraw => redraw(&mut backend, state),
+            WinitEvent::Resized { size, .. } => {
+                state.set_output_mode(size);
+                backend.window().request_redraw();
+            }
+            WinitEvent::CloseRequested => {
+                info!("Window exit.");
+                state.loop_signal.stop();
+            }
+            _ => (),
+        }
+    })?;
+
+    Ok(())
 }
 
 /// Draws one frame: clears the window and shows it.
@@ -59,6 +94,8 @@ fn redraw(backend: &mut WinitGraphicsBackend<GlesRenderer>, state: &mut State) {
         Ok(()) => {
             if let Err(err) = backend.submit(Some(&[damage])) {
                 warn!("Failed to submit frame: {err}");
+            } else {
+                state.note_present();
             }
             // Without this the window only redraws on expose events
             backend.window().request_redraw();

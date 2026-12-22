@@ -1,3 +1,4 @@
+
 // xdg_shell handler. Everything here is a stub for now: mapping windows,
 // sending configures and popup handling come later.
 

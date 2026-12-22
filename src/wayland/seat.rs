@@ -11,6 +11,7 @@ use crate::state::State;
 
 // smithay already implements KeyboardTarget, PointerTarget, TouchTarget and
 // WaylandFocus for WlSurface, so it can serve as the focus type directly.
+// It'd be useless to write more code when the literal thing provides it.
 // Swap it for a proper FocusTarget enum when focus routing gets built.
 impl SeatHandler for State {
     type KeyboardFocus = WlSurface;

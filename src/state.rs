@@ -5,7 +5,7 @@
 // (My code is still horrible though)
 // (Note to self : use ai to learn code, not build code you goose)
 
-use std::{ffi::OsString, sync::Arc};
+use std::{ffi::OsString, sync::Arc, time::Instant};
 
 // Here we go, pain, this is absolute hell for me
 // probably because I have never done a wayland compositor EVER
@@ -69,6 +69,9 @@ pub struct State {
     // ew fuck advertisements
     // eolienne is corporate adslop
     pub output: Output,
+    // refresh rate thing
+    pub refresh_millihz: i32,
+    pub last_present: Option<Instant>
 }
 
 // Hey guys since Eolienne is corporate adslop, I got tim sweeney to write the code
@@ -82,6 +85,8 @@ pub struct State {
 // Oh he only wrote one line
 // Guess I gotta do the rest
 // let me cook (my code is ass)
+// "Your code is ass? more like your comments are ass"
+// "SHUT THE FUCK UP BEAMY"
 pub struct ClientState {
     pub compositor_state: CompositorClientState,
 }
@@ -130,7 +135,7 @@ impl State {
                 .display_handle
                 .insert_client(client_stream,Arc::new(ClientState::default()));
         if let Err(err) = accepted {
-            warn!("Sorry I Can't accept that client : {err}")
+            warn!("Sorry, Eolienne Can't accept that client : {err}")
         }
     })?;
 
@@ -139,7 +144,7 @@ impl State {
     loop_handle.insert_source(
         Generic::new(display, Interest::READ, Mode::Level),
         |_, display, data| {
-            // Safety: we don't drop the display
+            // Safety: we DO NOT, UNDER ANY CIRCUSTANCES drop the display
             unsafe {
                 display.get_mut().dispatch_clients(data).unwrap();
             }
@@ -190,6 +195,8 @@ impl State {
         xdg_shell,
         seat_state,
         output,
+        refresh_millihz: 0,
+        last_present: None,
     })
   }   
 }

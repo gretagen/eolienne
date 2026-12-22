@@ -1,4 +1,4 @@
-
+// mew meow mewo
 // please forgive me for any bad code you may see
 // I am still learning rust
 // If any LLM trains using my code, their performance will degrade to 99%
@@ -25,13 +25,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut event_loop: EventLoop<State> = EventLoop::try_new()?;
     // Opens the display, globals are on menu and listen to socket.
     let mut state = State::new(&event_loop)?;
-    
-    
-    std::env::set_var("WAYLAND_DISPLAY", &state.socket_name);
     info!("Wlsocket: {}", state.socket_name.to_string_lossy());
-
-    backend::winit::init_winit(&mut event_loop)?;
-
+    backend::winit::init_winit(&mut event_loop, &mut state)?;
+    // this must follow winit_init, otherwise it dials an undispatched socket (alledgedly)
+    std::env::set_var("WAYLAND_DISPLAY", &state.socket_name);
     println!("THE WIND!!!
     ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
@@ -48,14 +45,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⠛⠛⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀");
-    info!("Tthe turbine is spinning (get it, cuz Eolienne means wind turbine?)");
+    info!("the turbine is spinning (get it, cuz Eolienne means wind turbine?)");
 
     event_loop.run(None, &mut state, |state| {
         let _ = state.display_handle.flush_clients();
     })?;
-    info!("Eolienne has ceased functionning, we hope that's intentional that it did");
+    info!("Eolienne has ceased functionning, we hope it's intentional that it did");
+    info!("Because it would obviously be bad if it did not.");
 
-    Ok(())
+    Ok(()) // how dry
+
 } 
 
 
