@@ -12,6 +12,8 @@ use std::{ffi::OsString, sync::Arc, time::Instant};
 // It's time to drop, LET'S A GOOOOO!!!!!!
 
 use smithay::{
+    backend::renderer::damage::OutputDamageTracker,
+    desktop::{Space, Window},
     input::SeatState,
     output::{Output, PhysicalProperties, Subpixel},
     reexports::{
@@ -21,6 +23,7 @@ use smithay::{
             BindError, Display, DisplayHandle,
         },
     },
+    utils::{Clock, Monotonic},
     wayland::{
         compositor::{CompositorClientState, CompositorState},
         output::OutputManagerState,
@@ -71,7 +74,11 @@ pub struct State {
     pub output: Output,
     // refresh rate thing
     pub refresh_millihz: i32,
-    pub last_present: Option<Instant>
+    pub last_present: Option<Instant>,
+    // Now I'm going to attempt to render windows in the space.
+    pub space: Space<Window>,
+    pub damage_tracker: OutputDamageTracker, // He's one shot
+    pub clock: Clock<Monotonic>, // CLOCKS MY NICE PERSON??
 }
 
 // Hey guys since Eolienne is corporate adslop, I got tim sweeney to write the code
@@ -186,6 +193,8 @@ impl State {
     // dropping both is fine
     let _output_global = output.create_global::<Self>(&display_handle);
 
+    let damage_tracker = OutputDamageTracker::from_output(&output);
+
     Ok(Self {
         loop_signal: event_loop.get_signal(),
         display_handle, 
@@ -197,6 +206,9 @@ impl State {
         output,
         refresh_millihz: 0,
         last_present: None,
+        space: Space::default(),
+        damage_tracker,
+        clock: Clock::new(),
     })
   }   
 }

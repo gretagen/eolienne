@@ -39,6 +39,14 @@ impl CompositorHandler for State {
     fn commit(&mut self, surface: &WlSurface) {
         // Let's smithay track buffer a surface is currently showing
         on_commit_buffer_handler::<Self>(surface);
+
+        if let Some(window) = self
+            .space
+            .elements()
+            .find(|w| w.toplevel().map(|t| t.wl_surface()) == Some(surface))
+        {
+            window.on_commit();
+        }
     }
 }
 

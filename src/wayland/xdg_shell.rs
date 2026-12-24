@@ -4,8 +4,9 @@
 
 use smithay::{
     delegate_xdg_shell,
+    desktop::Window,
     reexports::wayland_server::protocol::wl_seat::WlSeat,
-    utils::Serial,
+    utils::{Serial, Size},
     wayland::shell::xdg::{
         PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
     },
@@ -18,16 +19,31 @@ impl XdgShellHandler for State {
         &mut self.xdg_shell
     }
 
-    fn new_toplevel(&mut self, _surface: ToplevelSurface) {
-        // TODO: send the initial configure so the client can map
+    fn new_toplevel(&mut self, surface: ToplevelSurface) {
+        let size = self
+        .output
+        .current_mode()
+        .map(|mode| Size::from((mode.size.w, mode.size.h)))
+        .unwrap_or(Size::from((800, 600)));
+        
+        surface.with_pending_state(|state| 
+            { state.size = Some(size); 
+        });
+        
+        surface.send_configure();
+        
+        let window = Window::new_wayland_window(surface);
+        self.space.map_element(window, (0,0), true);
+
     }
 
     fn new_popup(&mut self, _surface: PopupSurface, _positioner: PositionerState) {
-        // TODO: track the popup and send a configure
+
+
     }
 
     fn grab(&mut self, _surface: PopupSurface, _seat: WlSeat, _serial: Serial) {
-        // TODO: popup grabs
+        
     }
 
     fn reposition_request(
@@ -36,7 +52,7 @@ impl XdgShellHandler for State {
         _positioner: PositionerState,
         _token: u32,
     ) {
-        // TODO: popup repositioning
+        
     }
 }
 
