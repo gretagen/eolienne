@@ -26,6 +26,7 @@ use smithay::{
     utils::{Clock, Monotonic},
     wayland::{
         compositor::{CompositorClientState, CompositorState},
+        dmabuf::DmabufState,
         output::OutputManagerState,
         shell::xdg::XdgShellState,
         shm::ShmState,
@@ -63,6 +64,8 @@ pub struct State {
     pub shm_state: ShmState,
     pub xdg_shell: XdgShellState,
     pub seat_state: SeatState<State>,
+    // The dmabuf global lives here so clients can ask which GPU to use
+    pub dmabuf_state: DmabufState,
 
     // Our screen is ad-
     // wait hold on switching machines
@@ -74,6 +77,7 @@ pub struct State {
     pub output: Output,
     // refresh rate thing
     pub refresh_millihz: i32,
+    pub refresh_samples: u32,
     pub last_present: Option<Instant>,
     // Now I'm going to attempt to render windows in the space.
     pub space: Space<Window>,
@@ -203,8 +207,10 @@ impl State {
         shm_state,
         xdg_shell,
         seat_state,
+        dmabuf_state: DmabufState::new(),
         output,
         refresh_millihz: 0,
+        refresh_samples: 0,
         last_present: None,
         space: Space::default(),
         damage_tracker,

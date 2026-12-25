@@ -48,6 +48,7 @@ const BORDER: i32 = 2;
 const BORDER_COLOR: Color32F = Color32F::new(0.102, 0.102, 0.180, 1.0);
 
 use crate::state::State;
+use crate::wayland::dmabuf::advertise_dmabuf;
 
 /// the background of the nested window.
 const CLEAR_COLOR: Color32F = Color32F::new(0.5, 0.5, 0.5, 1.0);
@@ -64,6 +65,12 @@ let (mut backend, winit_evt_loop) = winit::init::<GlesRenderer>()?;
     info!("Window entrance.");
     state.set_output_mode(backend.window_size());
     state.space.map_output(&state.output, (0, 0));
+
+    // Mesa picks its GPU from the compositor, so tell it which one we render on
+    match advertise_dmabuf(state, backend.renderer()) {
+        Ok(()) => info!("dmabuf global is up"),
+        Err(err) => warn!("No dmabuf global, GL clients will die: {err}"),
+    }
     backend.window().request_redraw();
 
     event_loop.handle().insert_source(winit_evt_loop, move |event, _, data| {
